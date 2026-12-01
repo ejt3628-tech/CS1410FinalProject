@@ -1,10 +1,15 @@
+
 package assign10;
 
 import java.awt.image.BufferedImage;
+
 import java.io.File;
 import java.io.IOException;
 
 import javax.imageio.ImageIO;
+
+import assign10.Image;
+import assign07.Pixel;
 
 /**
  * This class represents an image as a two-dimensional array of pixels and provides a number 
@@ -243,4 +248,50 @@ public class Image {
 		Image darkenedImage = new Image(darkenedPixel);
 		return darkenedImage;
 	}
+	public Image brightness(int input) {
+		Pixel[][] brightnessPixel = new Pixel[pixels.length][pixels[0].length];
+		for ( int i = 0; i < pixels.length; i ++) {
+			for (int j = 0; j < pixels[0].length; j++) {
+				Pixel originalPixel = pixels[i][j];	
+				int newRed = originalPixel.getRed() + input;
+				if (newRed > 255) {
+					newRed = 255;
+				}
+				if (newRed < 0) {
+					newRed = 0;
+				}
+				int newBlue = originalPixel.getBlue() + input;
+				if (newBlue > 255) {
+					newBlue = 255;
+				
+				}
+				if (newBlue < 0) {
+					newBlue = 0;
+				}
+				int newGreen = originalPixel.getGreen() + input;
+				if (newGreen > 255) {
+					newGreen = 255;
+				}
+				if (newGreen < 0) {
+					newGreen = 0;
+				}
+				Pixel newPixel = new Pixel(newRed, newGreen, newBlue);
+				brightnessPixel[i][j] = newPixel;
+			}
+		}
+		Image brightnessImage = new Image(brightnessPixel);
+		return brightnessImage;
+		
+	}
+	
+
+	public int getNumberOfRows() {
+		   return this.pixels.length;
+		}
+
+		public int getNumberOfColumns() {
+		   if(this.pixels.length == 0)
+		      return 0;
+		   return this.pixels[0].length;
+		}
 }
