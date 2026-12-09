@@ -1,5 +1,6 @@
 package assign10;
 
+import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.image.BufferedImage;
@@ -14,6 +15,11 @@ import javax.swing.JPanel;
  */
 public class ImagePanel extends JPanel {
 	private BufferedImage bufferedImg;
+	private int leftEdge;
+	private int topEdge;
+	private int height;
+	private int width;
+
 	
 	/**
 	 * Creates a new ImagePanel to display the given image.
@@ -33,6 +39,14 @@ public class ImagePanel extends JPanel {
 		this.setPreferredSize(new Dimension(colCount, rowCount));
 	}
 	
+	public void setSelectionBounds(int left, int top, int width, int height) {
+		this.leftEdge = left;
+		this.topEdge = top;
+		this.width = width;
+		this.height = height;
+		repaint();
+	}
+	
 	/**
 	 * This method is called by the system when a component needs to be painted.
 	 * Which can be at one of three times:
@@ -46,9 +60,13 @@ public class ImagePanel extends JPanel {
 	 */
 	public void paintComponent(Graphics g) {
 		super.paintComponent(g);
+		Color gray = new Color(100, 100, 100, 100);
 		g.drawImage(this.bufferedImg, 0, 0, this);
+		g.setColor(gray);
+		g.fillRect(leftEdge, topEdge, width, height);
 	}
 	
 	// Required by a serializable class (ignore for now)
 	private static final long serialVersionUID = 1L;
+
 }
