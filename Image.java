@@ -248,6 +248,8 @@ public class Image {
 		Image darkenedImage = new Image(darkenedPixel);
 		return darkenedImage;
 	}
+	
+	
 	public Image brightness(int input) {
 		Pixel[][] brightnessPixel = new Pixel[pixels.length][pixels[0].length];
 		for ( int i = 0; i < pixels.length; i ++) {
@@ -282,6 +284,19 @@ public class Image {
 		Image brightnessImage = new Image(brightnessPixel);
 		return brightnessImage;
 		
+	}
+	
+	
+	public Image crop(int left, int top, int width, int height) {
+		
+		Pixel[][] croppedPixel = new Pixel[height][width];
+		for ( int i = 0; i < height; i ++) {
+			for (int j = 0; j < width; j++) {
+			croppedPixel[i][j] = pixels[top+i][left+j];
+			}			
+		}
+		Image croppedImage = new Image(croppedPixel);
+		return croppedImage;
 	}
 	
 
