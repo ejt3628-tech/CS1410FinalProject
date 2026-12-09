@@ -3,6 +3,9 @@ package assign10;
 import java.awt.Dimension;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.awt.event.MouseEvent;
+import java.awt.event.MouseListener;
+import java.awt.event.MouseMotionListener;
 import java.io.File;
 
 import javax.swing.JFileChooser;
@@ -20,7 +23,7 @@ import javax.swing.filechooser.FileFilter;
 import javax.swing.filechooser.FileNameExtensionFilter;
 
 
-public class ImageProcessorFrame extends JFrame implements ActionListener, ChangeListener{
+public class ImageProcessorFrame extends JFrame implements ActionListener, ChangeListener, MouseListener, MouseMotionListener{
 	
 	private static final long serialVersionUID = 1L;
 	private JMenuItem crop = new JMenuItem("Crop");
@@ -32,8 +35,19 @@ public class ImageProcessorFrame extends JFrame implements ActionListener, Chang
 	private JMenuItem save = new JMenuItem("Save New Image File");
 	private JMenuItem flip = new JMenuItem("Flip Image");
 	private JMenuItem darken = new JMenuItem("Darken Image");
+	private JMenu file = new JMenu("File");
+	private JMenu filterMenu = new JMenu("Filters");
+	private JMenuBar menuBar = new JMenuBar();
 	private Image currentImage;
 	private JSlider brightnessSlider = new JSlider(-200, 200);
+	private int pressX;
+	private int pressY;
+	private int releaseX;
+	private int releaseY;
+	private int topEdge;
+	private int leftEdge;
+	private int height;
+	private int width;
 	
 	
 	public ImageProcessorFrame() {
@@ -54,25 +68,25 @@ public class ImageProcessorFrame extends JFrame implements ActionListener, Chang
 		this.brightnessSlider.setPaintLabels(true);
 		this.brightnessSlider.addChangeListener(this);
 		
-		JMenu file = new JMenu("File");
-		file.add(open);
-		file.add(save);
+		this.file.add(open);
+		this.file.add(save);
+		this.save.setEnabled(false);
 		
-		JMenu filter = new JMenu("Filters");
-		filter.add(crop);
-		filter.add(brightness);
-		filter.add(redGreen);
-		filter.add(rotate);
-		filter.add(blur);
-		filter.add(flip);
-		filter.add(darken);
 		
-		JMenuBar menuBar = new JMenuBar();
+		this.filterMenu.add(crop);
+		this.filterMenu.add(brightness);
+		this.filterMenu.add(redGreen);
+		this.filterMenu.add(rotate);
+		this.filterMenu.add(blur);
+		this.filterMenu.add(flip);
+		this.filterMenu.add(darken);
+		this.filterMenu.setEnabled(false);
 		
-		menuBar.add(file);
-		menuBar.add(filter);
+		this.menuBar.add(file);
+		this.menuBar.add(filterMenu);
 		
 		this.setJMenuBar(menuBar);
+	 	this.revalidate();
 		
 		this.setPreferredSize(frameSize);
 		this.pack();
@@ -88,6 +102,12 @@ public class ImageProcessorFrame extends JFrame implements ActionListener, Chang
 				File selectedFile = fileChooser.getSelectedFile();
 				 this.currentImage = new Image(selectedFile.getAbsolutePath());
 				 ImagePanel panel = new ImagePanel(this.currentImage);
+				 panel.addMouseListener(this);
+				 panel.addMouseMotionListener(this);
+				 
+				 this.filterMenu.setEnabled(true);
+				 this.crop.setEnabled(false);
+				 
 				 this.setContentPane(panel);
 				 this.revalidate();
 			}
@@ -98,26 +118,42 @@ public class ImageProcessorFrame extends JFrame implements ActionListener, Chang
 		if (this.redGreen == event.getSource()) {
 			this.currentImage = currentImage.swapRedGreen();
 			ImagePanel panel = new ImagePanel(this.currentImage);
+			 panel.addMouseListener(this);
+			 panel.addMouseMotionListener(this);
+			 this.save.setEnabled(true);
 			 this.setContentPane(panel);
 			 this.revalidate();
+
 		}
 		if (this.flip == event.getSource()) {
 			this.currentImage = currentImage.flip();
 			ImagePanel panel = new ImagePanel(this.currentImage);
+			 panel.addMouseListener(this);
+			 panel.addMouseMotionListener(this);
+			 this.save.setEnabled(true);
 			 this.setContentPane(panel);
 			 this.revalidate();
+
 		}
 		if (this.blur == event.getSource()) {
 			this.currentImage = currentImage.blur();
 			ImagePanel panel = new ImagePanel(this.currentImage);
+			 panel.addMouseListener(this);
+			 panel.addMouseMotionListener(this);
+			 this.save.setEnabled(true);
 			 this.setContentPane(panel);
 			 this.revalidate();
+
 		}
 		if (this.darken == event.getSource()) {
 			this.currentImage = currentImage.darken();
 			ImagePanel panel = new ImagePanel(this.currentImage);
+			 panel.addMouseListener(this);
+			 panel.addMouseMotionListener(this);
+			 this.save.setEnabled(true);
 			 this.setContentPane(panel);
 			 this.revalidate();
+
 		}
 		if (this.brightness == event.getSource()) {
 			JPanel slider = new JPanel();
@@ -125,12 +161,98 @@ public class ImageProcessorFrame extends JFrame implements ActionListener, Chang
 			slider.add(brightness);
 			slider.add(brightnessSlider);
 			this.add(slider);
+			this.save.setEnabled(true);
 			this.revalidate();
 			this.repaint();
+
 		}
+		if (this.crop == event.getSource()) {
+			this.currentImage = currentImage.crop(leftEdge, topEdge, width, height);
+			ImagePanel panel = new ImagePanel(this.currentImage);
+			 panel.addMouseListener(this);
+			 panel.addMouseMotionListener(this);
+			 this.crop.setEnabled(false);
+			 this.brightness.setEnabled(true);
+			 this.redGreen.setEnabled(true);
+			 this.rotate.setEnabled(true);
+			 this.blur.setEnabled(true);
+			 this.flip.setEnabled(true);
+			 this.darken.setEnabled(true);
+			 this.save.setEnabled(true);
+			 this.setContentPane(panel);
+			 this.revalidate();
+		}	
+	}
 	
+
+	@Override
+	public void mouseClicked(MouseEvent e) {
+		// TODO Auto-generated method stub
 		
 	}
+
+	@Override
+	public void mousePressed(MouseEvent e) {
+		pressX = e.getX();
+		pressY = e.getY();
+	}
+
+	@Override
+	public void mouseReleased(MouseEvent e) {
+		releaseX = e.getX();
+		releaseY = e.getY();
+		leftEdge = Math.min(releaseX, pressX);
+		topEdge = Math.min(pressY, releaseY);
+		height = Math.max(pressY, releaseY) - topEdge;
+		width = Math.max(releaseX, pressX) - leftEdge;
+		ImagePanel releasedPanel;
+		releasedPanel = (ImagePanel) e.getSource();
+		releasedPanel.setSelectionBounds(leftEdge, topEdge, width, height);
+	}
+
+	@Override
+	public void mouseEntered(MouseEvent e) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	@Override
+	public void mouseExited(MouseEvent e) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	@Override
+	public void mouseDragged(MouseEvent e) {
+		releaseX = e.getX();
+		releaseY = e.getY();
+		leftEdge = Math.min(releaseX, pressX);
+		topEdge = Math.min(pressY, releaseY);
+		height = Math.max(pressY, releaseY) - topEdge;
+		width = Math.max(releaseX, pressX) - leftEdge;
+		ImagePanel draggedPanel;
+		draggedPanel = (ImagePanel) e.getSource();
+		draggedPanel.setSelectionBounds(leftEdge, topEdge, width, height);
+	
+		this.crop.setEnabled(true);
+		this.brightness.setEnabled(false);
+		this.redGreen.setEnabled(false);
+		this.rotate.setEnabled(false);
+		this.blur.setEnabled(false);
+		this.flip.setEnabled(false);
+		this.darken.setEnabled(false);
+		
+	 	this.revalidate();
+		
+	}
+
+	@Override
+	public void mouseMoved(MouseEvent e) {
+		// TODO Auto-generated method stub
+		
+	}
+	
+
 	
 	public void stateChanged (ChangeEvent e) {
 		JSlider src = (JSlider)e.getSource();
