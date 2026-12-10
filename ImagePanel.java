@@ -10,7 +10,7 @@ import javax.swing.JPanel;
 /**
  * This class represents a GUI component for displaying an image.
  * 
- * @author Prof. Parker
+ * @author Prof. Parker, Leonorah Pierre Jerome
  * @version April 1, 2026
  */
 public class ImagePanel extends JPanel {
@@ -39,6 +39,15 @@ public class ImagePanel extends JPanel {
 		this.setPreferredSize(new Dimension(colCount, rowCount));
 	}
 	
+	/**
+	 * Creates the set boundaries for the rectangle the in the crop filter
+	 *
+	 * @param left - int value that takes in the left side of the rectangle
+	 * @param top - int value that takes in the top length of the rectangle
+	 * @param width - int value that calculates the width of the square
+	 * @param height - int value that calculates the height of the square
+	 */
+
 	public void setSelectionBounds(int left, int top, int width, int height) {
 		this.leftEdge = left;
 		this.topEdge = top;
