@@ -23,8 +23,8 @@ import assign07.Pixel;
  *   
  * DO NOT MODIFY ANY PROVIDED CODE, unless directed in the assignment instructions.
  * 
- * @author Prof. Parker and ?
- * @version ?
+ * @author Prof. Parker, Leonorah Pierre Jerome, Elisa Tandra
+ * @version 12/7/26
  */
 public class Image {
 	private Pixel[][] pixels;
@@ -249,7 +249,12 @@ public class Image {
 		return darkenedImage;
 	}
 	
-	
+	/**
+	 * Brightens the image by adding a specific value to each of the RBG values of each pixel
+	 * @param input - the amount to be added to each RGB value of each pixel
+	 * 
+	 * @return - the new image with brighter colors
+	 */
 	public Image brightness(int input) {
 		Pixel[][] brightnessPixel = new Pixel[pixels.length][pixels[0].length];
 		for ( int i = 0; i < pixels.length; i ++) {
@@ -286,7 +291,15 @@ public class Image {
 		
 	}
 	
-	
+	/**
+	 * Uses the top, left, width, and height values of the drawn rectangle to crop the image
+	 *
+	 * @param left - int value that gets the length of the left side
+	 * @param top - int value that gets the length of the left side
+	 * @param width - int value that calculates the width of the rectangle
+	 * @param height - int value that calculates the height of the rectangle
+	 * @return - a new cropped image
+	 */
 	public Image crop(int left, int top, int width, int height) {
 		
 		Pixel[][] croppedPixel = new Pixel[height][width];
@@ -299,14 +312,59 @@ public class Image {
 		return croppedImage;
 	}
 	
-
+	/**
+	 * Changes the temperature of an image by increasing or decreasing red and blue values in the RGB of individual pixels
+	 * @param input - the amount being added to the red and blue values of each individual pixel, can be either positive or negative
+	 * 
+	 * @return - the new image with different colors
+	 */
+	public Image changeTemp(int input) {
+		Pixel[][] tempPixel = new Pixel[pixels.length][pixels[0].length];
+		for ( int i = 0; i < pixels.length; i ++) {
+			for (int j = 0; j < pixels[0].length; j++) {
+				Pixel originalPixel = pixels[i][j];
+				int newRed = originalPixel.getRed() + input;
+				if (newRed > 255) {
+					newRed = 255;
+				}
+				
+				if (newRed < 0) {
+					newRed = 0;
+				}
+				
+				int newBlue = originalPixel.getBlue() - input;
+				
+				if (newBlue > 255) {
+					newBlue = 255;
+				}
+				if (newBlue < 0) {
+					newBlue = 0;
+				}
+				
+				Pixel newPixel = new Pixel(newRed, originalPixel.getGreen(), newBlue);
+				tempPixel[i][j] = newPixel;
+			
+			}
+		}
+		
+		Image tempImage = new Image(tempPixel);
+		return tempImage;
+		
+	}
+	
+	/*
+	 * Getter for the number of rows of pixels an Image object has
+	 */
 	public int getNumberOfRows() {
 		   return this.pixels.length;
 		}
-
-		public int getNumberOfColumns() {
+	
+	/*
+	 * Getter for the number of columns of pixels an Image object has
+	 */
+	public int getNumberOfColumns() {
 		   if(this.pixels.length == 0)
 		      return 0;
 		   return this.pixels[0].length;
-		}
+	}
 }
